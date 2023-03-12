@@ -79,33 +79,6 @@ def draw_gauges(value1, value2):
     screen.blit(value_text2, value_rect2)
 
 
-def kalibrasyon():
-    x_max = -180
-    x_min = 180
-    y_max = -90
-    y_min = 91
-
-    for i in range(1000):
-        x_out = read_data()[0]
-        y_out = read_data()[1]
-
-        if x_out > x_max:
-            x_max = x_out
-        if x_out < x_min:
-            x_min = x_out
-        if y_out > y_max:
-            y_max = y_out
-        if y_out < y_min:
-            y_min = y_out
-
-        time.sleep(0.001)
-
-    x_offset = (x_max + x_min) / 2
-    y_offset = (y_max + y_min) / 2
-
-    return x_offset, y_offset
-
-
 def gui():
     first_data = [0, 0]
     while True:

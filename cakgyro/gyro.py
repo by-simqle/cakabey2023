@@ -1,8 +1,9 @@
 import serial
 import time
 
-ser = serial.Serial('COM3', 115200)  # Port ve baud rate ayarlanır
+ser = serial.Serial('COM5', 115200)
 print(ser.readline())
+
 
 def read_data():
     try:
@@ -19,8 +20,8 @@ def read_data():
 
 
 def kalibrasyon():
-    x_max = -180
-    x_min = 180
+    x_max = -91
+    x_min = 91
     y_max = -91
     y_min = 91
 

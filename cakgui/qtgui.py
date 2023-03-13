@@ -58,6 +58,7 @@ class CustomGauge(QWidget):
         # Değer yazısını yaz
         painter.drawText(QRectF(0, 150, 200, 50), Qt.AlignCenter, str(self.current_val))
 
+
 class MyApp(QWidget):
     def __init__(self):
         super().__init__()
@@ -77,7 +78,7 @@ class MyApp(QWidget):
         layout.addWidget(self.gauge2)
 
         # Başlık
-        self.title_label = QLabel("Cakabey v1.0.2")
+        self.title_label = QLabel("Cakabey v1.0.3")
         self.title_label.setAlignment(Qt.AlignCenter)
         layout.addWidget(self.title_label)
 

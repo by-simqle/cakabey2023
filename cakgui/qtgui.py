@@ -1,6 +1,6 @@
 from PyQt5.QtCore import Qt, QTimer, QPoint, QRectF
-from PyQt5.QtGui import QFont, QColor, QPainter, QPolygon, QPalette, QPixmap
-from PyQt5.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget, QTextEdit, QPlainTextEdit
+from PyQt5.QtGui import QFont, QColor, QPainter, QPolygon
+from PyQt5.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget, QTextEdit, QProgressBar
 
 import sys
 
@@ -89,6 +89,13 @@ class MyApp(QWidget):
         self.text.setAlignment(Qt.AlignRight | Qt.AlignBottom)
         layout.addWidget(self.text)
 
+        # QProgressBar
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setMinimum(0)
+        self.progress_bar.setMaximum(100)
+        self.progress_bar.setValue(0)
+        layout.addWidget(self.progress_bar)
+
         # QTimer
         self.timer = QTimer()
 
@@ -97,7 +104,7 @@ class MyApp(QWidget):
 
         # Kalibrasyon yap
         if not calibrated:
-            self.x_offset, self.y_offset = kalibrasyon()
+            self.x_offset, self.y_offset, self.loading = kalibrasyon(test=True)
             calibrated = True
         else:
             self.x_offset = 0
@@ -108,7 +115,7 @@ class MyApp(QWidget):
 
     def update_gauges(self):
         # Verileri oku
-        x_raw, y_raw = read_data()
+        x_raw, y_raw = read_data(test=True)
         x = round(self.x_offset - x_raw, 3)
         y = round(self.y_offset - y_raw, 3)
         self.gauge1.set_value(x)
@@ -116,6 +123,14 @@ class MyApp(QWidget):
         self.text.setText(f"x raw: {x_raw}\ny raw: {y_raw}\n"
                           f"x offset: {self.x_offset}\ny offset: {self.y_offset}\n"
                           f"x: {x}\ny: {y}")
+
+    def update_progress_bar(self):
+        value = 0
+        while value < 100:
+            # İşlemlerinizi gerçekleştirin
+            value += 10
+            self.progress_bar.setValue(value)
+            time.sleep(1)
 
 
 if __name__ == '__main__':

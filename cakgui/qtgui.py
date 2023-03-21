@@ -1,8 +1,9 @@
 from PyQt5.QtCore import Qt, QTimer, QPoint, QRectF
-from PyQt5.QtGui import QFont, QColor, QPainter, QPolygon, QPalette, QPixmap
-from PyQt5.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget, QTextEdit, QPlainTextEdit
+from PyQt5.QtGui import QFont, QColor, QPainter, QPolygon
+from PyQt5.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget, QTextEdit, QProgressBar
 
 import sys
+import time
 
 from cakgyro.gyro import kalibrasyon, read_data
 
@@ -64,11 +65,75 @@ class MyApp(QWidget):
         super().__init__()
         self.initUI()
 
-    def initUI(self, calibrated=False):
+    def initUI(self):
         # Layout
         layout = QVBoxLayout()
 
         self.setLayout(layout)
+
+        # Başlık
+        self.title_label = QLabel("Cakabey v1.0.3")
+        self.title_label.setAlignment(Qt.AlignCenter)
+        layout.addWidget(self.title_label)
+
+        # ProgressBar
+        self.progress = QProgressBar()
+        self.progress.setMaximum(15)
+        layout.addWidget(self.progress)
+
+        # Widget boyutunu ayarla
+        self.resize(1280, 640)
+
+        # Arayüzü göster
+        self.show()
+
+        # Kalibrasyon yap
+        x_max = -91
+        x_min = 91
+        y_max = -91
+        y_min = 91
+
+        self.val = 0
+
+        # Önce birkaç saniye veri toplayarak sensörden gelen ilk yüksek değerleri atlayalım
+
+        for i in range(500):
+            data = read_data(True)
+            print(data, "\tVerinin Düzgün Akması Bekleniyor...")
+            time.sleep(0.001)
+            self.progress.setValue(int((i + 1) * self.progress.maximum() / 500))
+            QApplication.processEvents()
+
+            # Daha sonra gerçek kalibrasyon işlemi için veri toplayalım
+        for i in range(1000):
+            data = read_data(True)
+            x_out = data[0]
+            y_out = data[1]
+
+            if x_out > x_max:
+                x_max = x_out
+            if x_out < x_min:
+                x_min = x_out
+            if y_out > y_max:
+                y_max = y_out
+            if y_out < y_min:
+                y_min = y_out
+
+            time.sleep(0.001)
+
+            # İlerleme çubuğunu güncelle
+            self.progress.setValue(int((i + 1) * self.progress.maximum() / 1000))
+            QApplication.processEvents()
+
+            # İlerleme çubuğunu güncelle
+            if i % 100 == 0:
+                QApplication.processEvents()
+            else:
+                pass
+
+        # Kalibrasyon ayarları
+        self.x_offset = (x_max + x_min) / 2
+        self.y_offset = (y_max + y_min) / 2
 
         # Göstergeler
         self.gauge1 = CustomGauge(-90, 90)
@@ -76,11 +141,6 @@ class MyApp(QWidget):
 
         self.gauge2 = CustomGauge(-180, 180)
         layout.addWidget(self.gauge2)
-
-        # Başlık
-        self.title_label = QLabel("Cakabey v1.0.3")
-        self.title_label.setAlignment(Qt.AlignCenter)
-        layout.addWidget(self.title_label)
 
         # QTextEdit
         self.text = QTextEdit("NaN")
@@ -95,20 +155,10 @@ class MyApp(QWidget):
         self.timer.timeout.connect(self.update_gauges)
         self.timer.start(10)  # 10 ms aralıklarla çağrılacak
 
-        # Kalibrasyon yap
-        if not calibrated:
-            self.x_offset, self.y_offset = kalibrasyon()
-            calibrated = True
-        else:
-            self.x_offset = 0
-            self.y_offset = 0
-
-        # Widget boyutunu ayarla
-        self.resize(1280, 640)
 
     def update_gauges(self):
         # Verileri oku
-        x_raw, y_raw = read_data()
+        x_raw, y_raw = read_data(True)
         x = round(self.x_offset - x_raw, 3)
         y = round(self.y_offset - y_raw, 3)
         self.gauge1.set_value(x)

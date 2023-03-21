@@ -1,39 +1,24 @@
-import time
 import serial
-import datetime
-import os
-
-try:
-    ser = serial.Serial('COM5', 115200)
-except serial.SerialException as e:
-    directory = "logs"
-    now = datetime.datetime.now()
-    user_name = os.environ["USERNAME"]
-    file_name = f"error_{now.date()}_{now.time().strftime('%H-%M-%S')}.cak"
-    try:
-        os.mkdir(directory)
-    except FileExistsError:
-        pass
-    final_path = os.path.join(os.getcwd(), directory, file_name)
-    with open(final_path, 'w', encoding="utf-8") as f:
-        f.write(f"{now}: Error: {e}")
-        print(final_path)
+import time
 
 
-
-
-def read_data():
-    try:
-        datas = ser.readline().decode().rstrip()
-        print(datas)
-        datas = datas.split('\t')
-        if len(datas) > 2:
-            datas.remove(datas[1])
-        nDatas = [float(x) for x in datas]
-        return nDatas
-    except:
-        print("Error reading data")
-        return [0, 0]
+def read_data(test):
+    if test is False:
+        ser = serial.Serial('COM3', 115200)
+        print(ser.readline())
+        try:
+            datas = ser.readline().decode().rstrip()
+            print(datas)
+            datas = datas.split('\t')
+            if len(datas) > 2:
+                datas.remove(datas[1])
+            nDatas = [float(x) for x in datas]
+            return nDatas
+        except:
+            print("Error reading data")
+            return [0, 0]
+    else:
+        return [13.44, 33.06]
 
 
 def kalibrasyon():

@@ -1,25 +1,31 @@
 import serial
-import time
 
 
-def read_data(test):
-    if test is False:
-        ser = serial.Serial('COM3', 115200)
-        print(ser.readline())
-        try:
-            datas = ser.readline().decode().rstrip()
-            print(datas)
-            datas = datas.split('\t')
-            if len(datas) > 2:
-                datas.remove(datas[1])
-            nDatas = [float(x) for x in datas]
-            return nDatas
-        except:
-            print("Error reading data")
-            return [0, 0]
-    else:
-        return [13.44, 33.06]
+class Sensor:
+    def __init__(self, test=False):
+        self.test = test
+        port = 'COM3'
+        baudrate = 115200
+        if self.test is False:
+            self.ser = serial.Serial(port, baudrate)
 
+    def read_data(self):
+        if self.test is False:
+            try:
+                datas = self.ser.readline().decode().rstrip()
+                datas = datas.split('\t')
+                if len(datas) > 2:
+                    datas.remove(datas[1])
+                datas = [float(x) for x in datas]
+                return datas
+            except serial.SerialException or UnicodeDecodeError or ValueError:
+                print("Error reading data")
+                return [0, 0]
+        else:
+            return [13.44, 33.06]
+
+
+'''
 
 def kalibrasyon():
     x_max = -91
@@ -53,3 +59,5 @@ def kalibrasyon():
     x_offset = (x_max + x_min) / 2
     y_offset = (y_max + y_min) / 2
     return x_offset, y_offset
+
+'''

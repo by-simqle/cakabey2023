@@ -1,0 +1,5 @@
+pygame~=2.2.0
+PyQt5~=5.15.9
+pyserial~=3.5
+opencv-python~=4.7.0.72
+setuptools~=60.2.0

@@ -1,4 +1,5 @@
 from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtGui import QImage, QPixmap
 from PyQt5.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget, QTextEdit, QProgressBar
 
 import time
@@ -6,13 +7,13 @@ import pygame
 
 from gyro import Sensor
 from gauges import CustomGauge
+from camera import VideoThread
 
 connect_data = Sensor(test=True)
 read_data = connect_data.read_data()
 
 pygame.init()
 pygame.joystick.init()
-
 
 x_offset = 0
 y_offset = 0
@@ -21,8 +22,9 @@ y_offset = 0
 class MyApp(QWidget):
     def __init__(self):
         super().__init__()
-        self.timer, self.gamepad, self.text, self.gauge2, self.gauge1, self.y_offset,\
+        self.timer, self.gamepad, self.text, self.gauge2, self.gauge1, self.y_offset, \
             self.x_offset, self.val, self.progress, self.title_label = [None] * 10
+        self.video_thread = VideoThread()
         self.initui()
 
     def initui(self):
@@ -45,8 +47,8 @@ class MyApp(QWidget):
         # Arayüzü göster
         self.show()
 
-        x_max = -91
-        x_min = 91
+        x_max = -180
+        x_min = 180
         y_max = -91
         y_min = 91
 
@@ -112,6 +114,11 @@ class MyApp(QWidget):
         self.gamepad = pygame.joystick.Joystick(0)
         self.gamepad.init()
 
+        self.label = QLabel()
+        self.label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.video_thread.change_pixmap_signal.connect(self.update_image)
+        self.video_thread.start()
+
         # QTimer
         self.timer = QTimer()
 
@@ -119,6 +126,19 @@ class MyApp(QWidget):
         self.timer.start(10)
 
         self.progress.hide()
+
+    def update_image(self, cv_img):
+        """VideoThread tarafından gönderilen görüntüyü QLabel'da göstermek için kullanılan metod"""
+        qt_img = self.convert_cv_qt(cv_img)
+        self.label.setPixmap(qt_img)
+
+    @staticmethod
+    def convert_cv_qt(cv_img):
+        """OpenCV görüntüsünü QImage'e dönüştürür."""
+        height, width, channel = cv_img.shape
+        bytes_per_line = 3 * width
+        qt_img = QImage(cv_img.data, width, height, bytes_per_line, QImage.Format_RGB888)
+        return QPixmap.fromImage(qt_img)
 
     def update_gauges(self):
         pygame.event.pump()
